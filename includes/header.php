@@ -1,8 +1,8 @@
 <?php
 // Start session if not already started
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+// if (session_status() === PHP_SESSION_NONE) {
+//     session_start();
+// }
 
 // Get cart count for display
 $cart_count = isset($_SESSION['cart']) ? array_sum($_SESSION['cart']) : 0;
@@ -17,7 +17,7 @@ $cart_count = isset($_SESSION['cart']) ? array_sum($_SESSION['cart']) : 0;
     <!-- Dynamic Page Title -->
     <title><?php echo isset($page_title) ? $page_title . ' | ' : ''; ?><?php echo SITE_NAME; ?></title>
     
-    <!-- Bootstrap CSS -->
+    <!-- Bootstrap CSS (this belongs in head) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     
     <!-- Font Awesome Icons -->
@@ -28,6 +28,19 @@ $cart_count = isset($_SESSION['cart']) ? array_sum($_SESSION['cart']) : 0;
     
     <!-- Favicon -->
     <link rel="shortcut icon" href="<?php echo SITE_URL; ?>assets/images/favicon.ico" type="image/x-icon">
+    
+    <!-- Additional styles to fix dropdown issues -->
+    <style>
+        /* Ensure dropdown menus appear above other content */
+        .dropdown-menu {
+            z-index: 9999 !important;
+        }
+        
+        /* Fix for sticky header dropdown issues */
+        .sticky-top {
+            z-index: 1020;
+        }
+    </style>
 </head>
 <body>
 
@@ -60,7 +73,7 @@ $cart_count = isset($_SESSION['cart']) ? array_sum($_SESSION['cart']) : 0;
             </a>
             
             <!-- Mobile Toggle Button -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             
@@ -211,10 +224,40 @@ $cart_count = isset($_SESSION['cart']) ? array_sum($_SESSION['cart']) : 0;
     <?php displayFlashMessage(); ?>
 </div>
 
-<!-- Bootstrap JavaScript Bundle (with Popper) - THIS IS CRITICAL FOR DROPDOWNS -->
+<!-- Bootstrap JavaScript Bundle (with Popper) - MOVED TO BOTTOM -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- BEFORE (incorrect) - at the top of the file -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
+<!-- AFTER (correct) - at the bottom just before closing body tag -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <!-- Custom JavaScript -->
 <script src="<?php echo SITE_URL; ?>assets/js/main.js"></script>
+
+<!-- Additional JavaScript to ensure dropdown works -->
+<script>
+    // Ensure Bootstrap dropdowns are initialized
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize all dropdowns
+        var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'));
+        var dropdownList = dropdownElementList.map(function(dropdownToggleEl) {
+            return new bootstrap.Dropdown(dropdownToggleEl);
+        });
+        
+        console.log('Bootstrap initialized, dropdowns ready');
+    });
+    
+    // Fix for dropdowns in sticky headers
+    window.addEventListener('load', function() {
+        // Re-initialize dropdowns after page load
+        if (typeof bootstrap !== 'undefined') {
+            var dropdowns = document.querySelectorAll('.dropdown-toggle');
+            dropdowns.forEach(function(dropdown) {
+                new bootstrap.Dropdown(dropdown);
+            });
+        }
+    });
+</script>
+
 </body>
 </html>
