@@ -299,7 +299,7 @@
                             
                             <!-- Checkout Button -->
                             <?php if(isLoggedIn()): ?>
-                                <a href="checkout.php" class="btn btn-primary w-100 py-3 mb-2">
+                                <a href="/ecommerce/includes/checkout.php" class="btn btn-primary w-100 py-3 mb-2">
                                     <i class="fas fa-lock me-2"></i>Proceed to Checkout
                                 </a>
                             <?php else: ?>
